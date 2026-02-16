@@ -1,0 +1,10 @@
+limit.maxConcurrentActivityTaskExecutions:
+  - value: 200
+limit.maxConcurrentWorkflowTaskExecutions:
+  - value: 200
+history.persistenceMaxQPS:
+  - value: 3000
+frontend.persistenceMaxQPS:
+  - value: 3000
+matching.persistenceMaxQPS:
+  - value: 3000

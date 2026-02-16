@@ -1,0 +1,24 @@
+# Ignore local environment
+**/__pycache__/
+**/.venv/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.coverage
+
+# Ignore database files
+**/*.db
+**/*.sqlite3
+backend/courses_output.json
+backend/sync_output.log
+
+# Ignore frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Ignore git
+.git/
+.github/
+
+# Ignore Gemini CLI temp files
+.gemini/

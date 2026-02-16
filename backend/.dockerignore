@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+*.db
+courses_output.json
+sync_output.log

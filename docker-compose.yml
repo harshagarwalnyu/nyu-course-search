@@ -1,0 +1,254 @@
+services:
+  backend:
+    profiles: ["core", "all"]
+    build: ./backend
+    image: course-search-api:latest
+    ports:
+      - "8005:8000"
+    volumes:
+      - ./backend:/app
+      - model_data:/models
+      - instructor_photos:/instructor_photos
+    environment:
+      - PYTHONUNBUFFERED=1
+      # Local DBs
+      - DATABASE_URL=postgresql://user:password@db:5432/course_db
+      - REDIS_URL=redis://:strongpassword@redis:6379/0
+      # Neo4j Graph DB (Sync-Bridge Target)
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=password
+      # Hybrid Cloud/Edge Model Config
+      - LLM_PROVIDER=hybrid
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - HF_INFERENCE_API_KEY=${HF_INFERENCE_API_KEY}
+      - JINA_API_KEY=${JINA_API_KEY}
+      # Local HuggingFace Caches
+      - SENTENCE_TRANSFORMERS_HOME=/models
+      - TRANSFORMERS_CACHE=/models
+      - HF_HUB_DISABLE_TELEMETRY=1
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+
+  worker:
+    profiles: ["workers", "all"]
+    image: course-search-api:latest
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    volumes:
+      - ./backend:/app
+      - model_data:/models
+      - instructor_photos:/instructor_photos
+    environment:
+      - PYTHONUNBUFFERED=1
+      - C_FORCE_ROOT=true
+      # DB Config
+      - DATABASE_URL=postgresql://user:password@db:5432/course_db
+      - REDIS_URL=redis://:strongpassword@redis:6379/0
+      # Neo4j Config
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=password
+      # API Keys for Extraction/Reasoning
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - HF_INFERENCE_API_KEY=${HF_INFERENCE_API_KEY}
+      - JINA_API_KEY=${JINA_API_KEY}
+      # Local Caches
+      - SENTENCE_TRANSFORMERS_HOME=/models
+      - TRANSFORMERS_CACHE=/models
+      - HF_HUB_DISABLE_TELEMETRY=1
+    env_file:
+      - .env
+    depends_on:
+      backend:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+
+  frontend:
+    profiles: ["core", "all"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - VITE_API_URL=http://localhost:8005
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  db:
+    profiles: ["core", "all"]
+    image: pgvector/pgvector:pg17
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=course_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d course_db" ]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  redis:
+    profiles: ["core", "all"]
+    image: redis:7.4-alpine
+    command: redis-server --requirepass strongpassword --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "strongpassword", "ping" ]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  neo4j:
+    profiles: ["graph", "all"]
+    image: neo4j:5.15-community
+    ports:
+      - "7474:7474"   # HTTP
+      - "7687:7687"   # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      # Allow non-local connections so other containers can talk to it
+      - NEO4J_dbms_default__listen__address=0.0.0.0
+    volumes:
+      - neo4j_data:/data
+    restart: unless-stopped
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+
+  temporal:
+    profiles: ["workers", "all"]
+    image: temporalio/auto-setup:1.22.4
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=postgresql
+      - DB_PORT=5432
+      - POSTGRES_USER=user
+      - POSTGRES_PWD=password
+      - POSTGRES_SEEDS=db
+      - DYNAMIC_CONFIG_FILE_PATH=/etc/temporal/config/dynamicconfig/development.yaml
+    volumes:
+      - ./config/dynamicconfig:/etc/temporal/config/dynamicconfig
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - course-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  temporal-ui:
+    profiles: ["workers", "all"]
+    image: temporalio/ui:2.33.0
+    ports:
+      - "8080:8080"
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000,http://localhost:3005
+    depends_on:
+      - temporal
+    networks:
+      - course-net
+
+
+networks:
+  course-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  model_data:
+  instructor_photos:
+  neo4j_data:

@@ -1,0 +1,43 @@
+# Ruff Configuration (Google Style)
+
+# Global Options
+line-length = 100
+target-version = "py310"
+
+[lint]
+# Enable Pyflakes (`F`), and pycodestyle (`E`) codes by default.
+# Add:
+# - `I` (isort) for import sorting
+# - `B` (flake8-bugbear) for finding potential bugs
+# - `D` (pydocstyle) for docstring conventions
+# - `UP` (pyupgrade) to upgrade syntax
+# - `N` (pep8-naming)
+select = ["E", "F", "I", "B", "D", "UP", "N"]
+
+# Ignore:
+# - D100: Missing docstring in public module (too noisy for existing codebases)
+# - D104: Missing docstring in public package
+ignore = ["D100", "D104", "N801"]
+
+# Allow fix for all enabled rules (when `--fix` is used).
+fixable = ["ALL"]
+
+[lint.per-file-ignores]
+# Ignore docstrings, import issues, and line length in tests
+"backend/tests/**/*.py" = ["D", "E402", "E501"]
+"**/tests/**/*.py" = ["D", "E402", "E501"]
+
+# Ignore Depends() warning in FastAPI main/app files
+"backend/main.py" = ["B008"]
+"backend/app/**/*.py" = ["B008"]
+"**/main.py" = ["B008"]
+"**/app/**/*.py" = ["B008"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

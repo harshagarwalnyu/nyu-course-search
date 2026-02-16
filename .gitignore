@@ -1,0 +1,63 @@
+# --- Dependencies & Environments ---
+node_modules/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Environment Variables (Secrets) ---
+# NEVER commit these!
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- IDEs & OS Files ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# --- Build Outputs ---
+dist/
+build/
+coverage/
+htmlcov/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Database & Volumes ---
+*.db
+*.sqlite
+*.sqlite3
+*.log
+local.db
+test_api.db
+postgres_data/
+neo4j_data/
+model_data/
+instructor_photos/
+
+# --- Gemini/Agent Temp Files ---
+.gemini/
+.gemini_history/
+analysis_report.txt
+scan_results.txt
+backend_logs.txt
+*.log
+
+# --- Project Specific Scripts (if strictly local) ---
+# scripts/manual_sync.py  <-- usually you want to keep scripts, but ignore their outputs

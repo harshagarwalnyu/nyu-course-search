@@ -1,0 +1,48 @@
+{
+    "name": "nyu-course-navigator",
+    "version": "1.0.0",
+    "description": "A robust, production-grade application to scrape, index, and search NYU courses with SOTA semantic search",
+    "private": true,
+    "scripts": {
+        "setup": "echo '🚀 Setting up Course Navigator...' && docker pull python:3.11-slim && docker pull node:22-alpine && docker pull ankane/pgvector:latest && docker pull redis:7.4-alpine && echo '✅ Setup complete! Run npm start to launch the application'",
+        "start": "echo '🚀 Starting Course Navigator...' && docker-compose up --build",
+        "dev": "npm start",
+        "dev:detached": "echo '🚀 Starting Course Navigator in background...' && docker-compose up --build -d && echo '✅ Services running! Frontend: http://localhost:3005 | Backend: http://localhost:8005/docs'",
+        "stop": "echo '🛑 Stopping all services...' && docker-compose down",
+        "clean": "echo '🧹 Cleaning up containers, volumes, and images...' && docker-compose down -v --rmi local",
+        "logs": "docker-compose logs -f",
+        "logs:backend": "docker-compose logs -f backend",
+        "logs:frontend": "docker-compose logs -f frontend",
+        "logs:worker": "docker-compose logs -f worker",
+        "test": "npm run test:backend && npm run test:frontend",
+        "test:backend": "echo '🧪 Running backend tests...' && docker-compose run --rm backend pytest -v --cov=app --cov-report=term-missing",
+        "test:frontend": "echo '🧪 Running frontend tests...' && docker-compose run --rm frontend npm test",
+        "test:integration": "echo '🧪 Running integration tests...' && docker-compose up -d && sleep 10 && docker-compose run --rm backend pytest tests/integration/ -v",
+        "rebuild": "echo '🔨 Rebuilding all containers...' && docker-compose build --no-cache",
+        "migrate:embeddings": "echo '🔄 Migrating embeddings to Qwen3-Embedding-8B...' && docker-compose run --rm backend python scripts/migrate_embeddings.py",
+        "shell:backend": "docker-compose run --rm backend /bin/bash",
+        "shell:frontend": "docker-compose run --rm frontend /bin/sh",
+        "shell:db": "docker-compose exec db psql -U user -d course_db",
+        "shell:redis": "docker-compose exec redis redis-cli -a strongpassword",
+        "status": "docker-compose ps",
+        "health": "echo '🏥 Checking service health...' && curl -sf http://localhost:8005/ && curl -sf http://localhost:3005/ && docker-compose exec -T db pg_isready -U user -d course_db && docker-compose exec -T redis redis-cli -a strongpassword ping",
+        "restart": "npm run stop && npm start",
+        "restart:backend": "docker-compose restart backend",
+        "restart:frontend": "docker-compose restart frontend"
+    },
+    "keywords": [
+        "nyu",
+        "course-search",
+        "semantic-search",
+        "machine-learning",
+        "fastapi",
+        "react",
+        "docker"
+    ],
+    "author": "",
+    "license": "MIT",
+    "engines": {
+        "node": ">=20.0.0",
+        "npm": ">=10.0.0"
+    }
+}
