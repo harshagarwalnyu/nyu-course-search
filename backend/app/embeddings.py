@@ -1,13 +1,13 @@
-import logging
 import json
-import numpy as np
-from sqlalchemy.orm import Session
-from app.database import DBCourse
+import logging
 
 import httpx
+import numpy as np
+from sqlalchemy.orm import Session
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.config import settings
+from app.database import DBCourse
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +103,6 @@ def rerank_courses_jina(query: str, documents: list[dict]) -> list[dict]:
 
 def perform_vector_search(db: Session, query: str, limit: int = 5) -> list[DBCourse]:
     """Perform semantic search: Embed -> Retrieve (Postgres/SQLite) -> Rerank."""
-    
     # 1. Embed Query
     try:
         query_vectors = generate_embeddings_api([query])

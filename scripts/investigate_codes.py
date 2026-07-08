@@ -1,5 +1,3 @@
-import sqlite3
-import os
 
 def check_unknown_codes():
     # Connect to the actual postgres DB would be ideal but I can't easily from here without installing psycopg2.

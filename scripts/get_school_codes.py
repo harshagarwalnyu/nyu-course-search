@@ -1,5 +1,6 @@
 import sqlite3
 
+
 def get_unique_school_codes():
     try:
         conn = sqlite3.connect('test_api.db')

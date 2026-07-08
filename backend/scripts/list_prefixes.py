@@ -1,15 +1,14 @@
 
 import sys
-import os
-import sqlalchemy
-from sqlalchemy import create_engine, text
 from collections import defaultdict
+
+from sqlalchemy import text
 
 # Add backend to path
 sys.path.append('/app')
 
 from app.database import SessionLocal
-from app.models import Course
+
 
 def get_prefixes():
     db = SessionLocal()

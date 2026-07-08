@@ -1,6 +1,5 @@
 
-"""
-Mappings for NYU Schools and Subject Areas.
+"""Mappings for NYU Schools and Subject Areas.
 """
 
 # School mappings to friendly consolidated names

@@ -1,9 +1,7 @@
+import ast
 import os
 import re
-import ast
-import sys
 from pathlib import Path
-from typing import Set, List, Dict, Tuple
 
 # Configuration
 # Assuming we run from the project root
@@ -13,7 +11,7 @@ BACKEND_ROOT = ROOT_DIR / "backend"
 
 REPORT_PATH = ROOT_DIR / "analysis_report.txt"
 
-def get_files(root: Path, extensions: Set[str]) -> Set[Path]:
+def get_files(root: Path, extensions: set[str]) -> set[Path]:
     files = set()
     if not root.exists():
         return set()
@@ -22,7 +20,7 @@ def get_files(root: Path, extensions: Set[str]) -> Set[Path]:
     return {f.resolve() for f in files if "node_modules" not in str(f) and ".venv" not in str(f) and "__pycache__" not in str(f) and "site-packages" not in str(f)}
 
 # --- Frontend Analysis ---
-def analyze_frontend(root: Path) -> Tuple[Set[Path], Set[Path]]:
+def analyze_frontend(root: Path) -> tuple[set[Path], set[Path]]:
     extensions = {".ts", ".tsx", ".js", ".jsx"}
     all_files = get_files(root, extensions)
     
@@ -115,7 +113,7 @@ def analyze_frontend(root: Path) -> Tuple[Set[Path], Set[Path]]:
     return visited, dead_files
 
 # --- Backend Analysis ---
-def analyze_backend(root: Path) -> Tuple[Set[Path], Set[Path]]:
+def analyze_backend(root: Path) -> tuple[set[Path], set[Path]]:
     extensions = {".py"}
     all_files = get_files(root, extensions)
     
@@ -174,7 +172,7 @@ def analyze_backend(root: Path) -> Tuple[Set[Path], Set[Path]]:
     return visited, dead_files
 
 # --- Hollow Directory Analysis ---
-def analyze_hollow_dirs(root: Path) -> List[Path]:
+def analyze_hollow_dirs(root: Path) -> list[Path]:
     hollow = []
     for dirpath, dirnames, filenames in os.walk(root, topdown=False):
         dp = Path(dirpath)
