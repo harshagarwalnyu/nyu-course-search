@@ -3,6 +3,7 @@ from app.database import Base, DBCourse, DBSection, SessionLocal, engine, get_db
 from fastapi.testclient import TestClient
 from main import app
 
+
 # Override the get_db dependency for tests
 def override_get_db():
     try:
@@ -93,7 +94,6 @@ def test_get_courses_filter_none_found():
 
 
 def test_get_courses_filter_semester():
-    from app.database import DBSection
 
     db = SessionLocal()
     # Add sections for an existing course

@@ -1,5 +1,5 @@
+
 import requests
-import sys
 
 try:
     r = requests.get('http://localhost:8005/options', timeout=5)

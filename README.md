@@ -99,11 +99,19 @@ make test-frontend # Frontend only
 
 ## 🤝 Contributing
 
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 1. Fork the repo
 2. Create your branch (`git checkout -b feature/AmazingFeature`)
 3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
 
 ---
 

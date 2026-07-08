@@ -1,7 +1,7 @@
-import requests
-import json
-import sys
 import os
+import sys
+
+import requests
 
 # Add backend to path to import auth
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../backend")))
@@ -10,7 +10,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../back
 os.environ["DATABASE_URL"] = "postgresql://user:password@localhost:5433/course_db"
 
 from app.auth import create_access_token
-from app.database import SessionLocal, DBUser
+from app.database import DBUser, SessionLocal
+
 
 def create_test_user():
     db = SessionLocal()

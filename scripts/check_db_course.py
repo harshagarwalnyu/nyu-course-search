@@ -4,7 +4,8 @@ import sys
 # Add backend to path
 sys.path.append(os.path.join(os.getcwd(), 'backend'))
 
-from backend.app.database import SessionLocal, DBCourse
+from backend.app.database import DBCourse, SessionLocal
+
 
 def check_course():
     db = SessionLocal()

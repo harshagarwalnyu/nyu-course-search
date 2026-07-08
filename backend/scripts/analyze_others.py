@@ -1,5 +1,6 @@
-import requests
 import collections
+
+import requests
 
 try:
     r = requests.get('http://localhost:8005/options', timeout=5)

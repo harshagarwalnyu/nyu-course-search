@@ -4,9 +4,9 @@ import subprocess
 import sys
 from urllib.parse import urlparse
 
+
 def migrate_to_neon():
-    """
-    Migrates local Postgres data to Neon (Serverless Postgres).
+    """Migrates local Postgres data to Neon (Serverless Postgres).
     Prerequisites: 
     1. pg_dump installed locally.
     2. .env file with DATABASE_URL (local) and NEON_DATABASE_URL (remote).

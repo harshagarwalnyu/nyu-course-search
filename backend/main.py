@@ -1,8 +1,8 @@
+import asyncio
+import json
 import logging
 import os
 import re
-import json
-import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -71,7 +71,6 @@ async def lifespan(app: FastAPI):
     - Database initialization only.
     """
     import asyncio
-    import json
     
     from sqlalchemy.exc import OperationalError
 
@@ -103,8 +102,8 @@ async def lifespan(app: FastAPI):
     if db_initialized:
         # Initial Seed Logic: Check if database is empty
         from app.database import DBCourse, SessionLocal
-        from app.worker import full_sync_task
         from app.seed_data import seed_database
+        from app.worker import full_sync_task
 
         db = SessionLocal()
         try:
@@ -570,7 +569,7 @@ def get_filter_options(
         query = query.filter(or_(*subject_filters))
 
     if level:
-        from sqlalchemy import or_, and_
+        from sqlalchemy import or_
         
         # Ensure level is a list for consistent logic
         levels = [level] if isinstance(level, str) else level
